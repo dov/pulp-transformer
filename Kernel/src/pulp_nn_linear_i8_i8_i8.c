@@ -17,8 +17,8 @@
  * limitations under the License.
  */
 
-#include "pmsis.h"
-#include "../inc/pulp_nn_utils.h"
+#include "pulp_compat.h"
+#include "pulp_nn_utils.h"
 
 
 void pulp_nn_linear_i8_i8_i8(
@@ -40,7 +40,7 @@ void pulp_nn_linear_i8_i8_i8(
     uint16_t dim_vec_wt = dim_vec;
 
     int core_id = pi_core_id();
-    int Log2Core = log2(NUM_CORES);
+    int Log2Core = pulp_log2(NUM_CORES);
     int chunk = (num_o_neurons >> Log2Core) + ((num_o_neurons & (NUM_CORES-1))!=0);
     int start = min(chunk * core_id, num_o_neurons);
     int stop = min(start + chunk, num_o_neurons);

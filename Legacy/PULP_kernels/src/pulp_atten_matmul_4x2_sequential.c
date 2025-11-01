@@ -17,7 +17,7 @@
  * limitations under the License.
  */
 
-#include "pmsis.h"
+#include "pulp_compat.h"
 
 #define min(a,b) ((a)<(b)?(a):(b))
 #define SumDotp(a, b, c) __builtin_pulp_sdotsp4(a, b, c)
@@ -33,7 +33,7 @@ void __attribute__ ((noinline)) pulp_atten_matmul_4x2_sequential(
 ) 
 {
   int core_id = pi_core_id();
-  int Log2Core = log2(NUM_CORES);
+  int Log2Core = pulp_log2(NUM_CORES);
   int heads_per_core = (heads >> Log2Core) + ((heads & (NUM_CORES-1))!=0);
   int start_head, stop_head;
   start_head = min(heads_per_core * core_id, heads);

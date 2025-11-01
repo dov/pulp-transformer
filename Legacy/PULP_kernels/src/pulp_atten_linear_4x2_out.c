@@ -17,7 +17,7 @@
  * limitations under the License.
  */
 
-#include "pmsis.h"
+#include "pulp_compat.h"
 
 #define min(a,b) ((a)<(b)?(a):(b))
 #define SumDotp(a, b, c) __builtin_pulp_sdotsp4(a, b, c)
@@ -34,7 +34,7 @@ void __attribute__ ((noinline)) pulp_atten_linear_4x2_out(
 ) 
 {
   int core_id = pi_core_id();
-  int Log2Core = log2(NUM_CORES);
+  int Log2Core = pulp_log2(NUM_CORES);
   int embs_per_core = (dim_embedding >> Log2Core) + ((dim_embedding & (NUM_CORES-1))!=0);
   int start_emb, stop_emb;
   start_emb = min(embs_per_core * core_id, dim_embedding);

@@ -18,10 +18,10 @@
  * limitations under the License.
  */
 
-#include "pmsis.h"
+#include "pulp_compat.h"
 #include "pulp_nn_utils.h"
 
-#define log2(x) __builtin_pulp_fl1(x)
+#define pulp_log2(x) __builtin_pulp_fl1(x)
 #define min(a,b) ((a)<(b)?(a):(b))
 
 void __attribute__ ((noinline))  pulp_nn_bnembedding__i8_i8 (
@@ -45,7 +45,7 @@ void __attribute__ ((noinline))  pulp_nn_bnembedding__i8_i8 (
     // {
     //   n_cores = dim_im_in_h;
     // }
-    // int  Log2Core = log2(n_cores);
+    // int  Log2Core = pulp_log2(n_cores);
     // uint8_t extra_chunk = ((dim_im_in_w & (NUM_CORES-1)) != 0);
     // uint8_t extra_chunk_r;
     // uint16_t dim_out_x_r;
@@ -54,7 +54,7 @@ void __attribute__ ((noinline))  pulp_nn_bnembedding__i8_i8 (
 
     // if(extra_chunk && dim_im_in_w > 1)
     // {
-    //   Log2Core = log2(NUM_CORES >> 1);
+    //   Log2Core = pulp_log2(NUM_CORES >> 1);
     //   core_id_r = (core_id >> 1);
     //   dim_out_x_r = (dim_im_in_w >> 1);
     //   section = (core_id & 0x1);
@@ -62,7 +62,7 @@ void __attribute__ ((noinline))  pulp_nn_bnembedding__i8_i8 (
     // }
     // else
     // {
-    //   Log2Core = log2(NUM_CORES);
+    //   Log2Core = pulp_log2(NUM_CORES);
     //   core_id_r = core_id;
     //   dim_out_x_r = dim_im_in_w;
     //   section = 0;
@@ -79,7 +79,7 @@ void __attribute__ ((noinline))  pulp_nn_bnembedding__i8_i8 (
       n_cores = dim_im_in_h;
     }
 
-    int Log2Core = log2(n_cores);
+    int Log2Core = pulp_log2(n_cores);
     int chunk = (dim_im_in_h >> Log2Core) + ((dim_im_in_h & (NUM_CORES-1))!=0);
 
     int start = min(chunk * core_id, dim_im_in_h);

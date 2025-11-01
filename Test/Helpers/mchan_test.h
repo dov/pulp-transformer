@@ -21,7 +21,7 @@
 #define MCHAN_H
 // INLINE --> SPEED UP
 // always no inline --> reduce code size dramatically
-#include "pmsis.h"
+#include "pulp_compat.h"
 
 #define TX 0
 #define RX 1
@@ -178,7 +178,7 @@ static  __attribute__ ((noinline))  void pe_mchan_free(int id) {
 #include "pulp.h"
 #define PLATFORM 'GAP8'
 #else
-#include "pmsis.h"
+#include "pulp_compat.h"
 #define PLATFORM 'FPGA'
 #endif
 

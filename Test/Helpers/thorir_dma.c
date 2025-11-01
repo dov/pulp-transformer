@@ -1,5 +1,5 @@
-#include "../inc/thorir_dma.h"
-#include "pmsis.h"
+#include "thorir_dma.h"
+#include "pulp_compat.h"
 
 #define MIN(a,b) ((a)<(b)?(a):(b))
 // Does not support multicore DMA yet
@@ -14,7 +14,7 @@ void thorir_hwc_to_chw(DMA_copy *copy){
   // if there is only 1 DMA control unit for the cluster (e.g., Kraken), we can't execute DMA calls on multiple clusters.
 #ifndef SINGLE_CORE_DMA
   int core_id = pi_core_id();
-  int Log2Core = log2(NUM_CORES);
+  int Log2Core = pulp_log2(NUM_CORES);
   int number_of_copies_per_core = (copy->length_1d_copy >> Log2Core) + ((copy->length_1d_copy & (NUM_CORES-1))!=0);
   start_pixel = MIN(number_of_copies_per_core * core_id, copy->length_1d_copy);
   stop_pixel = MIN(start_pixel + number_of_copies_per_core, copy->length_1d_copy);
@@ -98,7 +98,7 @@ void thorir_3d(DMA_copy *copy) {
   int start_pixel, stop_pixel;
 #ifndef SINGLE_CORE_DMA
   int core_id = pi_core_id();
-  int Log2Core = log2(NUM_CORES);
+  int Log2Core = pulp_log2(NUM_CORES);
   int number_of_2d_copies_per_core = (copy->number_of_2d_copies >> Log2Core) + ((copy->number_of_2d_copies & (NUM_CORES-1))!=0);
   start_pixel = MIN(number_of_2d_copies_per_core * core_id, copy->number_of_2d_copies);
   stop_pixel = MIN(start_pixel + number_of_2d_copies_per_core, copy->number_of_2d_copies);

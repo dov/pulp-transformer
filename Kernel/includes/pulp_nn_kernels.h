@@ -87,7 +87,7 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 );
 
@@ -103,7 +103,7 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_H(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 );
 
@@ -122,7 +122,7 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v1(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 );
 
@@ -141,7 +141,7 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v2(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 );
 
@@ -160,7 +160,7 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v3_S(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 );
 
@@ -179,7 +179,7 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v3_H(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 );
 
@@ -190,7 +190,7 @@ void iSoftmax(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 );
 

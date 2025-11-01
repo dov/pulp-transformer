@@ -26,9 +26,9 @@
 
 
 
-#include "pmsis.h"
-#include "../inc/pulp_nn_utils.h"
-#include "../inc/pulp_nn_kernels.h"
+#include "pulp_compat.h"
+#include "pulp_nn_utils.h"
+#include "pulp_nn_kernels.h"
 
 void iSoftmax(
   int8_t * pInBuffer,
@@ -37,7 +37,7 @@ void iSoftmax(
   const int32_t coeffA,
   const int32_t coeffB,
   const int32_t coeffC,
-  const int32_t log2,
+  const int32_t pulp_log2,
   const uint32_t n_levels )
 {
 
@@ -55,8 +55,8 @@ void iSoftmax(
 
     for (int i=0; i<rowDimension; i++){
         xTilde = pInBuffer[i] - x_max;
-        z = -(xTilde / log2);
-        p = xTilde + z * log2;
+        z = -(xTilde / pulp_log2);
+        p = xTilde + z * pulp_log2;
         y[i] = ((coeffA*(p+coeffB)*(p+coeffB) + coeffC)>>z)*(1-(z > 31 || z < 0));
         y_sum += y[i];
     }

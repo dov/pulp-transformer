@@ -22,7 +22,7 @@
 #ifndef __PULPNN_UTILS__
 #define __PULPNN_UTILS__
 
-#include "pmsis.h"
+#include <pulp_compat.h>
 #ifdef GAP_SDK
 // #include "pulp.h" 
 #endif
@@ -50,7 +50,7 @@
 #define avg4(a,b)                                               __builtin_pulp_avgu4(a,b)
 #define avg8(a,b)                                               __builtin_pulp_avgu8(a,b)
 #define avg16(a,b)                                              __builtin_pulp_avgu16(a,b)
-#define log2(x)                                                 __builtin_pulp_fl1(x)
+#define pulp_log2(x)                                                 __builtin_pulp_fl1(x)
 #define min(a,b)                                                ((a)<(b)?(a):(b))
 #define SumDotp4(a, b, c)                                       __builtin_pulp_sdotusp4(a, b, c)
 #define SumDotp8(a, b, c)                                       __builtin_pulp_sdotusp8(a, b, c)
@@ -439,7 +439,7 @@ static v4u __attribute__((noinline)) pulp_nn_u4_to_u8_r(uint8_t *pSrc)
   bext2 = (uint8_t) bitextu((unsigned int) Src, 4, 4);
   bext3 = (uint8_t) bitextu((unsigned int) Src, 4, 8);
   bext4 = (uint8_t) bitextu((unsigned int) Src, 4, 12);
-  v4u res = pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
+  v4u res = (v4u)pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
 
   return res;
 }
@@ -467,7 +467,7 @@ static v4u __attribute__((noinline)) pulp_nn_u2_to_u8_r(uint8_t *pSrc)
   bext2 = (uint8_t) bitextu((unsigned int) Src, 2, 2);
   bext3 = (uint8_t) bitextu((unsigned int) Src, 2, 4);
   bext4 = (uint8_t) bitextu((unsigned int) Src, 2, 6);
-  v4u res = pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
+  v4u res = (v4u)pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
 
   return res;
 }
@@ -529,12 +529,12 @@ static v4u __attribute__((noinline)) pulp_nn_u2_to_u4_r(uint8_t *pSrc)
   out3 = bitins(bext1, n_mask, bext2, mask, off);
   out4 = bitins(bext3, n_mask, bext4, mask, off);
 
-  v4u res = pack((uint8_t) out1, (uint8_t) out2, (uint8_t) out3, (uint8_t) out4);
+  v4u res = (v4u)pack((uint8_t) out1, (uint8_t) out2, (uint8_t) out3, (uint8_t) out4);
 
   return res;
 }
 
-static int8_t *__attribute__((always_inline)) pulp_nn_i4_to_i8( int8_t *pSrc, int8_t *pDst)
+static int8_t *pulp_nn_i4_to_i8( int8_t *pSrc, int8_t *pDst)
 {
   v4s Src = *((v4s*) pSrc);
   int8_t bext1, bext2, bext3, bext4;
@@ -557,7 +557,7 @@ static int8_t *__attribute__((always_inline)) pulp_nn_i4_to_i8( int8_t *pSrc, in
   return pSrc;
 }
 
-static uint8_t *__attribute__((always_inline)) pulp_nn_u4_to_u8(uint8_t *pSrc, uint8_t *pDst)
+static uint8_t *pulp_nn_u4_to_u8(uint8_t *pSrc, uint8_t *pDst)
 {
   v4u Src = *((v4u*) pSrc);
   uint8_t bext1, bext2, bext3, bext4;
@@ -568,19 +568,19 @@ static uint8_t *__attribute__((always_inline)) pulp_nn_u4_to_u8(uint8_t *pSrc, u
   bext2 = (uint8_t) bitextu((unsigned int) Src, 4, 4);
   bext3 = (uint8_t) bitextu((unsigned int) Src, 4, 8);
   bext4 = (uint8_t) bitextu((unsigned int) Src, 4, 12);
-  *((v4u*)pDst) = pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
+  *((v4u*)pDst) = (v4u)pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
   MemoryFence();
   pDst+=4;
   bext1 = (uint8_t) bitextu((unsigned int) Src, 4, 16);
   bext2 = (uint8_t) bitextu((unsigned int) Src, 4, 20);
   bext3 = (uint8_t) bitextu((unsigned int) Src, 4, 24);
   bext4 = (uint8_t) bitextu((unsigned int) Src, 4, 28);
-  *((v4u*)pDst) = pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
+  *((v4u*)pDst) = (v4u)pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
 
   return pSrc;
 }
 
-static int8_t *__attribute__((always_inline)) pulp_nn_i2_to_i8( int8_t * pSrc, int8_t * pDst)
+static int8_t *pulp_nn_i2_to_i8( int8_t * pSrc, int8_t * pDst)
 {
   v4s Src = *((v4s*) pSrc);
   int8_t bext1, bext2, bext3, bext4;
@@ -617,7 +617,7 @@ static int8_t *__attribute__((always_inline)) pulp_nn_i2_to_i8( int8_t * pSrc, i
   return pSrc;
 }
 
-static uint8_t *__attribute__((always_inline)) pulp_nn_u2_to_u8(uint8_t * pSrc, uint8_t * pDst)
+static uint8_t *pulp_nn_u2_to_u8(uint8_t * pSrc, uint8_t * pDst)
 {
   v4u Src = *((v4u*) pSrc);
   uint8_t bext1, bext2, bext3, bext4;
@@ -628,33 +628,33 @@ static uint8_t *__attribute__((always_inline)) pulp_nn_u2_to_u8(uint8_t * pSrc, 
   bext2 = (uint8_t) bitextu((unsigned int) Src, 2, 2);
   bext3 = (uint8_t) bitextu((unsigned int) Src, 2, 4);
   bext4 = (uint8_t) bitextu((unsigned int) Src, 2, 6);
-  *((v4u*)pDst) = pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
+  *((v4u*)pDst) = (v4u)pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
   MemoryFence();
   pDst+=4;
   bext1 = (uint8_t) bitextu((unsigned int) Src, 2, 8);
   bext2 = (uint8_t) bitextu((unsigned int) Src, 2, 10);
   bext3 = (uint8_t) bitextu((unsigned int) Src, 2, 12);
   bext4 = (uint8_t) bitextu((unsigned int) Src, 2, 14);
-  *((v4u*)pDst) = pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
+  *((v4u*)pDst) = (v4u)pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
   MemoryFence();
   pDst+=4;
   bext1 = (uint8_t) bitextu((unsigned int) Src, 2, 16);
   bext2 = (uint8_t) bitextu((unsigned int) Src, 2, 18);
   bext3 = (uint8_t) bitextu((unsigned int) Src, 2, 20);
   bext4 = (uint8_t) bitextu((unsigned int) Src, 2, 22);
-  *((v4u*)pDst) = pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
+  *((v4u*)pDst) = (v4u)pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
   MemoryFence();
   pDst+=4;
   bext1 = (uint8_t) bitextu((unsigned int) Src, 2, 24);
   bext2 = (uint8_t) bitextu((unsigned int) Src, 2, 26);
   bext3 = (uint8_t) bitextu((unsigned int) Src, 2, 28);
   bext4 = (uint8_t) bitextu((unsigned int) Src, 2, 30);
-  *((v4u*)pDst) = pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
+  *((v4u*)pDst) = (v4u)pack((uint8_t) bext1, (uint8_t) bext2, (uint8_t) bext3, (uint8_t) bext4);
 
   return pSrc;
 }
 
-static int8_t *__attribute__((always_inline)) pulp_nn_i2_to_i4( int8_t * pSrc, int8_t * pDst)
+static int8_t *pulp_nn_i2_to_i4( int8_t * pSrc, int8_t * pDst)
 {
   int8_t mask = 0xf0;
   int8_t n_mask = ~ mask;
@@ -709,7 +709,7 @@ static int8_t *__attribute__((always_inline)) pulp_nn_i2_to_i4( int8_t * pSrc, i
   return pSrc;
 }
 
-static uint8_t *__attribute__((always_inline)) pulp_nn_u2_to_u4( uint8_t * pSrc, uint8_t * pDst)
+static uint8_t *pulp_nn_u2_to_u4( uint8_t * pSrc, uint8_t * pDst)
 {
   int8_t mask = 0xf0;
   int8_t n_mask = ~ mask;
@@ -738,7 +738,7 @@ static uint8_t *__attribute__((always_inline)) pulp_nn_u2_to_u4( uint8_t * pSrc,
   out3 = bitins(bext1, n_mask, bext2, mask, off);
   out4 = bitins(bext3, n_mask, bext4, mask, off);
 
-  *((v4u*)pDst) = pack((uint8_t) out1, (uint8_t) out2, (uint8_t) out3, (uint8_t) out4);
+  *((v4u*)pDst) = (v4u)pack((uint8_t) out1, (uint8_t) out2, (uint8_t) out3, (uint8_t) out4);
   MemoryFence();
 
   pDst+=4;
@@ -759,7 +759,7 @@ static uint8_t *__attribute__((always_inline)) pulp_nn_u2_to_u4( uint8_t * pSrc,
   out3 = bitins(bext1, n_mask, bext2, mask, off);
   out4 = bitins(bext3, n_mask, bext4, mask, off);
   
-  *((v4u*)pDst) = pack((uint8_t) out1, (uint8_t) out2, (uint8_t) out3, (uint8_t) out4);
+  *((v4u*)pDst) = (v4u)pack((uint8_t) out1, (uint8_t) out2, (uint8_t) out3, (uint8_t) out4);
 
   return pSrc;
 }
@@ -1175,7 +1175,7 @@ static void __attribute__((noinline)) pulp_nn_compare_and_replace_if_larger_u8(u
     inp = *((v4u*)pIn);
     com = *((v4u*)pCom);
 
-    *((v4u*)pIn) = max4(inp, com);
+    *((v4u*)pIn) = max4((v4s)inp, (v4s)com);
 
     pCom+=4;
     pIn+=4;
@@ -1258,17 +1258,17 @@ static void __attribute__((noinline)) pulp_nn_compare_and_replace_if_larger_u4(u
 
   while(cnt > 0u)
   {
-    pulp_nn_u4_to_u8(pIn, inp);
-    pulp_nn_u4_to_u8(pCom, com);
+    pulp_nn_u4_to_u8((uint8_t*)pIn, (uint8_t*)inp);
+    pulp_nn_u4_to_u8((uint8_t*)pCom, (uint8_t*)com);
 
-    *((v4u *)out) = max4(inp[0], com[0]);
+    *((v4u *)out) = max4((v4s)inp[0], (v4s)com[0]);
 
     *((uint8_t*)pIn) = bitins(*out, n_mask, *(out + 1), mask, off);
     pIn++;
     *((uint8_t*)pIn) = bitins(*(out + 2), n_mask, *(out + 3), mask, off);
     pIn++;
 
-    *((v4u *)out) = max4(inp[1], com[1]);
+    *((v4u *)out) = max4((v4s)inp[1], (v4s)com[1]);
 
     *((uint8_t*)pIn) = bitins(*out, n_mask, *(out + 1), mask, off);
     pIn++;
@@ -1318,8 +1318,8 @@ static void __attribute__((noinline)) pulp_nn_compare_and_replace_if_larger_i4(i
 
   while(cnt > 0u)
   {
-    pulp_nn_i4_to_i8(pIn, inp);
-    pulp_nn_i4_to_i8(pCom, com);
+    pulp_nn_i4_to_i8((int8_t*)pIn, (int8_t*)inp);
+    pulp_nn_i4_to_i8((int8_t*)pCom, (int8_t*)com);
 
     *((v4s *)out) = maxs4(inp[0], com[0]);
 
@@ -1413,31 +1413,31 @@ static void __attribute__((noinline)) pulp_nn_compare_and_replace_if_larger_u2(u
 
   while(cnt > 0u)
   {
-    pulp_nn_u2_to_u8(pIn, inp);
-    pulp_nn_u2_to_u8(pCom, com);
+    pulp_nn_u2_to_u8((uint8_t*)pIn, (uint8_t*)inp);
+    pulp_nn_u2_to_u8((uint8_t*)pCom, (uint8_t*)com);
 
-    *((v4u*)out) = max4(inp[0], com[0]);
+    *((v4u*)out) = max4((v4s)inp[0], (v4s)com[0]);
 
     uint8_t inA = (uint8_t) bitins(*out, n_mask2, *(out + 1), mask2, off2);
     inA = bitins(inA, n_mask4, *(out + 2), mask4, off4);
     *((uint8_t*)pIn) = bitins(inA, n_mask6, *(out + 3), mask6, off6);
     pIn++;
 
-    *((v4u*)out) = max4(inp[1], com[1]);
+    *((v4u*)out) = max4((v4s)inp[1], (v4s)com[1]);
 
     inA = (uint8_t) bitins(*out, n_mask2, *(out + 1), mask2, off2);
     inA = bitins(inA, n_mask4, *(out + 2), mask4, off4);
     *((uint8_t*)pIn) = bitins(inA, n_mask6, *(out + 3), mask6, off6);
     pIn++;
 
-    *((v4u*)out) = max4(inp[2], com[2]);
+    *((v4u*)out) = max4((v4s)inp[2], (v4s)com[2]);
 
     inA = (uint8_t) bitins(*out, n_mask2, *(out + 1), mask2, off2);
     inA = bitins(inA, n_mask4, *(out + 2), mask4, off4);
     *((uint8_t*)pIn) = bitins(inA, n_mask6, *(out + 3), mask6, off6);
     pIn++;
 
-    *((v4u*)out) = max4(inp[3], com[3]);
+    *((v4u*)out) = max4((v4s)inp[3], (v4s)com[3]);
 
     inA = (uint8_t) bitins(*out, n_mask2, *(out + 1), mask2, off2);
     inA = bitins(inA, n_mask4, *(out + 2), mask4, off4);
@@ -1455,14 +1455,14 @@ static void __attribute__((noinline)) pulp_nn_compare_and_replace_if_larger_u2(u
     uint8_t inA1 = (uint8_t) bitextu((unsigned int) *pIn, 2, 2);
     uint8_t inA2 = (uint8_t) bitextu((unsigned int) *pIn, 2, 4);
     uint8_t inA3 = (uint8_t) bitextu((unsigned int) *pIn, 2, 6);
-    v4u inA4 = pack((uint8_t) inA0, (uint8_t) inA1, (uint8_t) inA2, (uint8_t) inA3);
+    v4u inA4 = (v4u)pack((uint8_t) inA0, (uint8_t) inA1, (uint8_t) inA2, (uint8_t) inA3);
     uint8_t inB0 = (uint8_t) bitextu((unsigned int) *pCom, 2, 0);
     uint8_t inB1 = (uint8_t) bitextu((unsigned int) *pCom, 2, 2);
     uint8_t inB2 = (uint8_t) bitextu((unsigned int) *pCom, 2, 4);
     uint8_t inB3 = (uint8_t) bitextu((unsigned int) *pCom, 2, 6);
-    v4u inB4 = pack((uint8_t) inB0, (uint8_t) inB1, (uint8_t) inB2, (uint8_t) inB3);
+    v4u inB4 = (v4u)pack((uint8_t) inB0, (uint8_t) inB1, (uint8_t) inB2, (uint8_t) inB3);
 
-    *((v4u*)out) = max4(inA4, inB4);
+    *((v4u*)out) = max4((v4s)inA4, (v4s)inB4);
 
     uint8_t inA = (uint8_t) bitins(*out, n_mask2, *(out + 1), mask2, off2);
     inA = bitins(inA, n_mask4, *(out + 2), mask4, off4);
@@ -1498,8 +1498,8 @@ static void __attribute__((noinline)) pulp_nn_compare_and_replace_if_larger_i2(i
 
   while(cnt > 0u)
   {
-    pulp_nn_i2_to_i8(pIn, inp);
-    pulp_nn_i2_to_i8(pCom, com);
+    pulp_nn_i2_to_i8((int8_t*)pIn, (int8_t*)inp);
+    pulp_nn_i2_to_i8((int8_t*)pCom, (int8_t*)com);
 
     *((v4s*)out) = maxs4(inp[0], com[0]);
 
@@ -1820,14 +1820,14 @@ static void __attribute__((noinline)) xpulp_nn_compare_and_replace_if_larger_u2(
     uint8_t inA1 = (uint8_t) bitextu((unsigned int) *pIn, 2, 2);
     uint8_t inA2 = (uint8_t) bitextu((unsigned int) *pIn, 2, 4);
     uint8_t inA3 = (uint8_t) bitextu((unsigned int) *pIn, 2, 6);
-    v4u inA4 = pack((uint8_t) inA0, (uint8_t) inA1, (uint8_t) inA2, (uint8_t) inA3);
+    v4u inA4 = (v4u)pack((uint8_t) inA0, (uint8_t) inA1, (uint8_t) inA2, (uint8_t) inA3);
     uint8_t inB0 = (uint8_t) bitextu((unsigned int) *pCom, 2, 0);
     uint8_t inB1 = (uint8_t) bitextu((unsigned int) *pCom, 2, 2);
     uint8_t inB2 = (uint8_t) bitextu((unsigned int) *pCom, 2, 4);
     uint8_t inB3 = (uint8_t) bitextu((unsigned int) *pCom, 2, 6);
-    v4u inB4 = pack((uint8_t) inB0, (uint8_t) inB1, (uint8_t) inB2, (uint8_t) inB3);
+    v4u inB4 = (v4u)pack((uint8_t) inB0, (uint8_t) inB1, (uint8_t) inB2, (uint8_t) inB3);
 
-    *((v4u*)out) = max4(inA4, inB4);
+    *((v4u*)out) = max4((v4s)inA4, (v4s)inB4);
 
     uint8_t inA = (uint8_t) bitins(*out, n_mask2, *(out + 1), mask2, off2);
     inA = bitins(inA, n_mask4, *(out + 2), mask4, off4);
@@ -1929,14 +1929,14 @@ static void __attribute__((noinline)) xpulp_nn_avg_and_replace_u2(uint8_t * base
     uint8_t inA1 = (uint8_t) bitextu((unsigned int) *pIn, 2, 2);
     uint8_t inA2 = (uint8_t) bitextu((unsigned int) *pIn, 2, 4);
     uint8_t inA3 = (uint8_t) bitextu((unsigned int) *pIn, 2, 6);
-    v4u inA4 = pack((uint8_t) inA0, (uint8_t) inA1, (uint8_t) inA2, (uint8_t) inA3);
+    v4u inA4 = (v4u)pack((uint8_t) inA0, (uint8_t) inA1, (uint8_t) inA2, (uint8_t) inA3);
     uint8_t inB0 = (uint8_t) bitextu((unsigned int) *pCom, 2, 0);
     uint8_t inB1 = (uint8_t) bitextu((unsigned int) *pCom, 2, 2);
     uint8_t inB2 = (uint8_t) bitextu((unsigned int) *pCom, 2, 4);
     uint8_t inB3 = (uint8_t) bitextu((unsigned int) *pCom, 2, 6);
-    v4u inB4 = pack((uint8_t) inB0, (uint8_t) inB1, (uint8_t) inB2, (uint8_t) inB3);
+    v4u inB4 = (v4u)pack((uint8_t) inB0, (uint8_t) inB1, (uint8_t) inB2, (uint8_t) inB3);
 
-    *((v4u*)out) = avg4(inA4, inB4);
+    *((v4u*)out) = avg4((v4s)inA4, (v4s)inB4);
 
     uint8_t inA = (uint8_t) bitins(*out, n_mask2, *(out + 1), mask2, off2);
     inA = bitins(inA, n_mask4, *(out + 2), mask4, off4);

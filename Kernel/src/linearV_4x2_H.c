@@ -27,14 +27,14 @@
 
 
 
-#include "pmsis.h"
-#include "../inc/pulp_nn_utils.h"
-#include "../inc/pulp_nn_kernels.h"
+#include "pulp_compat.h"
+#include "pulp_nn_utils.h"
+#include "pulp_nn_kernels.h"
 #include "math.h"
 
 #define min(a,b) ((a)<(b)?(a):(b))
 #define SumDotp(a, b, c) __builtin_pulp_sdotsp4(a, b, c)
-#define clip8(x) __builtin_pulp_clip_r(x, 127)
+#define clips8(x) __builtin_pulp_clip_r(x, 127)
 
 void __attribute__ ((noinline)) linearV_4x2_H(
   const int8_t * pInBuffer,
@@ -62,7 +62,7 @@ void __attribute__ ((noinline)) linearV_4x2_H(
 
   // We spatially unroll the heads over the GAP8 cores
   int8_t core_id = pi_core_id();
-  int8_t Log2Core = log2(NUM_CORES);
+  int8_t Log2Core = pulp_log2(NUM_CORES);
   int8_t heads_per_core = (heads >> Log2Core) + ((heads & (NUM_CORES-1))!=0);
   int8_t start_head, stop_head;
   start_head = min(heads_per_core * core_id, heads);
@@ -71,14 +71,14 @@ void __attribute__ ((noinline)) linearV_4x2_H(
   // local vars
   int32_t head_out, proj_out, seq_out, emb;
   int32_t seq_leftover;
-  int8_t *pA, *pA2, *pA3, *pA4;
-  int8_t *pB, *pB2;
+  const int8_t *pA, *pA2, *pA3, *pA4;
+  const int8_t *pB, *pB2;
   int8_t *pOut = pOutBuffer + start_head * projections * dim_sequence;
   int8_t *pOut2 = pOut + dim_sequence;
   v4s vecA, vecA2, vecA3, vecA4;
   v4s vecB, vecB2;
   int32_t sum, sum2, sum3, sum4, sum5, sum6, sum7, sum8; // Accumulators
-  int16_t *pBias;
+  const int16_t *pBias;
 
   // for(int i = 0; i < 256; i++){
   //   printf("%d \t", pBiasBuffer[i]);
@@ -137,21 +137,21 @@ void __attribute__ ((noinline)) linearV_4x2_H(
           pB2+=4;
         }
         
-        *pOut = clip8((sum*requant_mul)>>requant_div);
+        *pOut = clips8((sum*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum2*requant_mul)>>requant_div);
+        *pOut = clips8((sum2*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum3*requant_mul)>>requant_div);
+        *pOut = clips8((sum3*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum4*requant_mul)>>requant_div);
+        *pOut = clips8((sum4*requant_mul)>>requant_div);
         pOut++;
-        *pOut2 = clip8((sum5*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum5*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum6*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum6*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum7*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum7*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum8*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum8*requant_mul)>>requant_div);
         pOut2++;
         pA = pA + (3 * dim_embedding);
       }
@@ -184,9 +184,9 @@ void __attribute__ ((noinline)) linearV_4x2_H(
           pB2+=4;
         }
 
-        *pOut = clip8((sum*requant_mul)>>requant_div);
+        *pOut = clips8((sum*requant_mul)>>requant_div);
         pOut++;
-        *pOut2 = clip8((sum5*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum5*requant_mul)>>requant_div);
         pOut2++;
         
         seq_out -= 1;
@@ -233,13 +233,13 @@ void __attribute__ ((noinline)) linearV_4x2_H(
           pB+=4;
         }
 
-        *pOut2 = clip8((sum*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum2*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum2*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum3*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum3*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum4*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum4*requant_mul)>>requant_div);
         pOut2++;
 
       }

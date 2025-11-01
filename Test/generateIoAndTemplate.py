@@ -88,7 +88,7 @@ def generateHeaders(tensorDict: Dict, args):
         tensor = tensor.numpy()
         tensor = tensor.astype(int)
 
-        retStr += '#include "pmsis.h"\n\n'
+        retStr += '#include "pulp_compat.h"\n\n'
         retStr += f"{tensorDict['type']} testInputVector{name}[] ="
         retStr += "{"
         list_str = (", ").join([str(x) for x in tensor])

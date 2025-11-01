@@ -88,7 +88,7 @@ char *l1_buffer;
 // on cluster
 void cluster_main(void *arg) {
   int *real_arg = (int *) arg;
-  l1_buffer = pmsis_l1_malloc((uint32_t) 44000);
+  l1_buffer = pulp_compat_l1_malloc((uint32_t) 44000);
   unsigned int args[13] = {L3_input,
     L3_output,
     L3_weights_internal,

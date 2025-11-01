@@ -26,16 +26,16 @@
 
 
 
-#include "pmsis.h"
+#include "pulp_compat.h"
 #include "bsp/fs.h"
 #include "bsp/bsp.h"
 #include <bsp/flash/spiflash.h>
 #include <bsp/fs/readfs.h>
 
 // #include "../inc/dory.h"
-#include "../inc/thorir_dma.h"
-#include "../inc/pulp_nn_utils.h"
-#include "../inc/pulp_nn_kernels.h"
+#include "thorir_dma.h"
+#include "pulp_nn_utils.h"
+#include "pulp_nn_kernels.h"
 
 #define FLASH_BUFF_SIZE 128
 

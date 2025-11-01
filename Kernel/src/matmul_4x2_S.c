@@ -27,14 +27,14 @@
 
 
 
-#include "pmsis.h"
-#include "../inc/pulp_nn_utils.h"
-#include "../inc/pulp_nn_kernels.h"
+#include "pulp_compat.h"
+#include "pulp_nn_utils.h"
+#include "pulp_nn_kernels.h"
 
 #define min(a,b) ((a)<(b)?(a):(b))
 // #define SumDotp(a, b, c) __builtin_pulp_sdotsp4(a, b, c)
 #define SumDotp(a, b, c) __builtin_pulp_sdotusp4(a, b, c)
-#define clip8(x) __builtin_pulp_clip_r(x, 127)
+#define clips8(x) __builtin_pulp_clip_r(x, 127)
 
 void __attribute__ ((noinline)) matmul_4x2_S(
   const int8_t * pInBuffer,
@@ -48,7 +48,7 @@ void __attribute__ ((noinline)) matmul_4x2_S(
 ) 
 {
   int core_id = pi_core_id();
-  int Log2Core = log2(NUM_CORES);
+  int Log2Core = pulp_log2(NUM_CORES);
 
   int seq_per_core = ((dim_sequence>>1) >> Log2Core) + (((dim_sequence>>1) & (NUM_CORES-1))!=0);
   int leftover_seq = (dim_sequence % seq_per_core) * (core_id == (NUM_CORES-1));
@@ -59,8 +59,8 @@ void __attribute__ ((noinline)) matmul_4x2_S(
 
   // local vars
   int seq_out, proj_out, seq_out_internal, head_out;
-  uint8_t *pA, *pA2;
-  int8_t *pB, *pB2, *pB3, *pB4;
+  const uint8_t *pA, *pA2;
+  const int8_t *pB, *pB2, *pB3, *pB4;
   int8_t *pOut = pOutBuffer;
   int8_t *pOut2 = pOut + dim_sequence * heads;
   int32_t offset = 128;
@@ -134,21 +134,21 @@ void __attribute__ ((noinline)) matmul_4x2_S(
           seq_internal_left -= 1;
         }
         
-        *pOut = clip8((sum*requant_mul)>>requant_div);
+        *pOut = clips8((sum*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum2*requant_mul)>>requant_div);
+        *pOut = clips8((sum2*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum3*requant_mul)>>requant_div);
+        *pOut = clips8((sum3*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum4*requant_mul)>>requant_div);
+        *pOut = clips8((sum4*requant_mul)>>requant_div);
         pOut++;
-        *pOut2 = clip8((sum5*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum5*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum6*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum6*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum7*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum7*requant_mul)>>requant_div);
         pOut2++;
-        *pOut2 = clip8((sum8*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum8*requant_mul)>>requant_div);
         pOut2++;
         pB = pB + (3 * dim_sequence);
       }
@@ -183,9 +183,9 @@ void __attribute__ ((noinline)) matmul_4x2_S(
           seq_internal_left2 -= 1;
         }
 
-        *pOut = clip8((sum*requant_mul)>>requant_div);
+        *pOut = clips8((sum*requant_mul)>>requant_div);
         pOut++;
-        *pOut2 = clip8((sum5*requant_mul)>>requant_div);
+        *pOut2 = clips8((sum5*requant_mul)>>requant_div);
         pOut2++;
       
         proj_out -= 1;
@@ -243,13 +243,13 @@ void __attribute__ ((noinline)) matmul_4x2_S(
 
           seq_internal_left3 -= 1;
         }
-        *pOut = clip8((sum*requant_mul)>>requant_div);
+        *pOut = clips8((sum*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum2*requant_mul)>>requant_div);
+        *pOut = clips8((sum2*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum3*requant_mul)>>requant_div);
+        *pOut = clips8((sum3*requant_mul)>>requant_div);
         pOut++;
-        *pOut = clip8((sum4*requant_mul)>>requant_div);
+        *pOut = clips8((sum4*requant_mul)>>requant_div);
         pOut++;
      
         pB = pB + (3 * dim_sequence);
@@ -280,7 +280,7 @@ void __attribute__ ((noinline)) matmul_4x2_S(
           seq_internal_left4 -= 1;
         }
 
-        *pOut = clip8((sum*requant_mul)>>requant_div);
+        *pOut = clips8((sum*requant_mul)>>requant_div);
         pOut++;
       
         proj_out -= 1;

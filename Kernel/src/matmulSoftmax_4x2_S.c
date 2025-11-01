@@ -35,13 +35,14 @@
   #define STOP_PROFILING()
 #endif
 
-#include "pmsis.h"
-#include "../inc/pulp_nn_utils.h"
-#include "../inc/pulp_nn_kernels.h"
+#include "pulp_compat.h"
+#include "pulp_nn_utils.h"
+#include "pulp_nn_kernels.h"
+#include <stdio.h>
 
 #define min(a,b) ((a)<(b)?(a):(b))
 #define SumDotp(a, b, c) __builtin_pulp_sdotsp4(a, b, c)
-#define clip8(x) __builtin_pulp_clip_r(x, 127)
+#define clips8(x) __builtin_pulp_clip_r(x, 127)
 
 void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
   const int8_t *  pInBuffer,
@@ -55,12 +56,12 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 ) 
 {
   int core_id = pi_core_id();
-  int Log2Core = log2(NUM_CORES);
+  int Log2Core = pulp_log2(NUM_CORES);
 
   int seq_per_core = ((dim_sequence>>1) >> Log2Core) + (((dim_sequence>>1) & (NUM_CORES-1))!=0);
   int leftover_seq = (dim_sequence % seq_per_core) * (core_id == (NUM_CORES-1));
@@ -72,8 +73,8 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
 
   // local vars
   int seq_out, proj_out, seq_out_internal, head_out;
-  int8_t *pA, *pA2;
-  int8_t *pB, *pB2, *pB3, *pB4;
+  const int8_t *pA, *pA2;
+  const int8_t *pB, *pB2, *pB3, *pB4;
   uint8_t *pOut = pOutBuffer;
   int8_t softmax_buffer_1_base[dim_sequence];
   int8_t softmax_buffer_2_base[dim_sequence];
@@ -159,21 +160,21 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
           proj_out--;
         }
         
-        *softmax_buffer_1 = clip8((sum*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum*requant_mul)>>requant_div);
         softmax_buffer_1++;
-        *softmax_buffer_1 = clip8((sum2*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum2*requant_mul)>>requant_div);
         softmax_buffer_1++;
-        *softmax_buffer_1 = clip8((sum3*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum3*requant_mul)>>requant_div);
         softmax_buffer_1++;
-        *softmax_buffer_1 = clip8((sum4*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum4*requant_mul)>>requant_div);
         softmax_buffer_1++;
-        *softmax_buffer_2 = clip8((sum5*requant_mul)>>requant_div);
+        *softmax_buffer_2 = clips8((sum5*requant_mul)>>requant_div);
         softmax_buffer_2++;
-        *softmax_buffer_2 = clip8((sum6*requant_mul)>>requant_div);
+        *softmax_buffer_2 = clips8((sum6*requant_mul)>>requant_div);
         softmax_buffer_2++;
-        *softmax_buffer_2 = clip8((sum7*requant_mul)>>requant_div);
+        *softmax_buffer_2 = clips8((sum7*requant_mul)>>requant_div);
         softmax_buffer_2++;
-        *softmax_buffer_2 = clip8((sum8*requant_mul)>>requant_div);
+        *softmax_buffer_2 = clips8((sum8*requant_mul)>>requant_div);
         softmax_buffer_2++;
         
         pB = pB + (3 * projections);
@@ -213,9 +214,9 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
           proj_out--;
         }
       
-        *softmax_buffer_1 = clip8((sum*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum*requant_mul)>>requant_div);
         softmax_buffer_1++;
-        *softmax_buffer_2 = clip8((sum5*requant_mul)>>requant_div);
+        *softmax_buffer_2 = clips8((sum5*requant_mul)>>requant_div);
         softmax_buffer_2++;
       
         seq_internal_left -= 1;
@@ -223,8 +224,8 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
       #ifdef PROFILING
         START_PROFILING();
       #endif
-      iSoftmax(softmax_buffer_1_base, pOut, dim_sequence,  coeffA, coeffB, coeffC, log2, n_levels);
-      iSoftmax(softmax_buffer_2_base, pOut2, dim_sequence,  coeffA, coeffB, coeffC, log2, n_levels);
+      iSoftmax(softmax_buffer_1_base, pOut, dim_sequence,  coeffA, coeffB, coeffC, pulp_log2, n_levels);
+      iSoftmax(softmax_buffer_2_base, pOut2, dim_sequence,  coeffA, coeffB, coeffC, pulp_log2, n_levels);
       #ifdef PROFILING
         STOP_PROFILING(Softmax);
       #endif
@@ -268,13 +269,13 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
           pB4+=4;
         }
     
-        *softmax_buffer_1 = clip8((sum*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum*requant_mul)>>requant_div);
         softmax_buffer_1++;
-        *softmax_buffer_1 = clip8((sum2*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum2*requant_mul)>>requant_div);
         softmax_buffer_1++;
-        *softmax_buffer_1 = clip8((sum3*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum3*requant_mul)>>requant_div);
         softmax_buffer_1++;
-        *softmax_buffer_1 = clip8((sum4*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum4*requant_mul)>>requant_div);
         softmax_buffer_1++;
     
         pB = pB + (3 * projections);
@@ -296,7 +297,7 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
           pA+=4;
           pB+=4;
         }
-        *softmax_buffer_1 = clip8((sum*requant_mul)>>requant_div);
+        *softmax_buffer_1 = clips8((sum*requant_mul)>>requant_div);
         softmax_buffer_1++;
 
         seq_internal_left -= 1;
@@ -304,7 +305,7 @@ void __attribute__ ((noinline)) matmulSoftmax_4x2_S(
       #ifdef PROFILING
         START_PROFILING();
       #endif
-      iSoftmax(softmax_buffer_1_base, pOut, dim_sequence,  coeffA, coeffB, coeffC, log2, n_levels);
+      iSoftmax(softmax_buffer_1_base, pOut, dim_sequence,  coeffA, coeffB, coeffC, pulp_log2, n_levels);
       #ifdef PROFILING
         STOP_PROFILING(Softmax);
       #endif

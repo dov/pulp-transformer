@@ -199,7 +199,7 @@ unsigned int  dory_get_tile_3d(
 //       ;
 //       {
 //       int core_id = pi_core_id();
-//       int Log2Core = log2(NUM_CORES);
+//       int Log2Core = pulp_log2(NUM_CORES);
 //       int number_of_2d_copies_per_core = (DMA_copy_current.number_of_2d_copies >> Log2Core) + ((DMA_copy_current.number_of_2d_copies & (NUM_CORES-1))!=0);
 //       int start_pixel, stop_pixel;
 //       start_pixel = MIN(number_of_2d_copies_per_core * core_id, DMA_copy_current.number_of_2d_copies);
@@ -229,7 +229,7 @@ unsigned int  dory_get_tile_3d(
 //       ;
 //       {
 //       int core_id = pi_core_id();
-//       int Log2Core = log2(NUM_CORES);
+//       int Log2Core = pulp_log2(NUM_CORES);
 //       int number_of_copies_per_core = (DMA_copy_current.length_1d_copy >> Log2Core) + ((DMA_copy_current.length_1d_copy & (NUM_CORES-1))!=0);
 //       int start_pixel, stop_pixel;
 //       start_pixel = MIN(number_of_copies_per_core * core_id, DMA_copy_current.length_1d_copy);

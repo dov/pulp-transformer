@@ -1,3 +1,7 @@
+# Comment about the software branch
+
+This branch changed all the sources in Kernel for CPU compatibility, in order to be able to run inference in software only. These changes have not been tested yet.
+
 # Optimizing the Deployment of Tiny Transformers on Low-Power MCUs
 *by Victor J.B. Jung,*
 *Alessio Burrello,*

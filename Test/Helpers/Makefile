@@ -13,4 +13,4 @@ APP_LDFLAGS += -lm
 
 PLPBRIDGE_FLAGS += -f
 
-include $(RULES_DIR)/pmsis_rules.mk
+include $(RULES_DIR)/pulp_compat_rules.mk

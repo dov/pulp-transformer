@@ -25,13 +25,13 @@
 */
 
 
-#include "pmsis.h"
-#include "../inc/pulp_nn_utils.h"
-#include "../inc/pulp_nn_kernels.h"
+#include "pulp_compat.h"
+#include "pulp_nn_utils.h"
+#include "pulp_nn_kernels.h"
 
 #define min(a,b) ((a)<(b)?(a):(b))
 #define SumDotp(a, b, c) __builtin_pulp_sdotsp4(a, b, c)
-#define clip8(x) __builtin_pulp_clip_r(x, 127)
+#define clips8(x) __builtin_pulp_clip_r(x, 127)
 
 void __attribute__ ((noinline)) matmulSoftmax_FWA_v2(
   const int8_t *  pInBuffer,
@@ -48,7 +48,7 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v2(
   const int32_t   coeffA,
   const int32_t   coeffB,
   const int32_t   coeffC,
-  const int32_t   log2,
+  const int32_t   pulp_log2,
   const uint32_t  n_levels
 ){
 
@@ -57,9 +57,9 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v2(
   v4s vecI, vecW;
 
   // Keep in mind original pointers
-  int8_t *pInOriginal = pInBuffer;
-  int8_t *pWeightOriginal = pWeight;
-  int16_t *pBiasOriginal = pBias;
+  const int8_t *pInOriginal = pInBuffer;
+  const int8_t *pWeightOriginal = pWeight;
+  const int16_t *pBiasOriginal = pBias;
   int8_t *pOutBufferOriginal = pOutBuffer;
 
   int8_t *intermediateBuffer = pOutBufferOriginal + 100000;
@@ -68,7 +68,7 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v2(
   int8_t softmax_buffer[dim_sequence];
   int8_t *softmax_buffer_ptr = softmax_buffer;
 
-  int head_per_core = (heads >> log2(NUM_CORES)) + ((heads & (NUM_CORES-1)) != 0);
+  int head_per_core = (heads >> pulp_log2(NUM_CORES)) + ((heads & (NUM_CORES-1)) != 0);
   start_head = min(head_per_core * pi_core_id(), heads);
   stop_head = min(start_head + head_per_core, heads);
     
@@ -88,7 +88,7 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v2(
           pInBuffer += 4;
           pWeight += 4;
         }
-        *intermediateBuffer = clip8((accumulator*pre_proj_requant_mul)>>pre_proj_requant_div);
+        *intermediateBuffer = clips8((accumulator*pre_proj_requant_mul)>>pre_proj_requant_div);
         intermediateBuffer++;
       }
     }
@@ -109,10 +109,10 @@ void __attribute__ ((noinline)) matmulSoftmax_FWA_v2(
           intermediateBuffer += 4;
           pInBuffer += 4;
         }
-        *softmax_buffer_ptr = clip8((accumulator*post_proj_requant_mul)>>post_proj_requant_div);
+        *softmax_buffer_ptr = clips8((accumulator*post_proj_requant_mul)>>post_proj_requant_div);
         softmax_buffer_ptr++;
       }
-      iSoftmax(softmax_buffer, pOutBuffer, dim_sequence,  coeffA, coeffB, coeffC, log2, n_levels);
+      iSoftmax(softmax_buffer, pOutBuffer, dim_sequence,  coeffA, coeffB, coeffC, pulp_log2, n_levels);
       softmax_buffer_ptr = softmax_buffer_ptr - dim_sequence;
       pOutBuffer += dim_sequence;
     }

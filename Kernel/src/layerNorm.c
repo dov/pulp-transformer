@@ -18,10 +18,10 @@
  * limitations under the License.
  */
 
-#include "pmsis.h"
+#include "pulp_compat.h"
 #include "pulp_nn_utils.h"
 
-#define log2(x) __builtin_pulp_fl1(x)
+#define pulp_log2(x) __builtin_pulp_fl1(x)
 #define min(a,b) ((a)<(b)?(a):(b))
 
 // Taken from PULP-DSP - Moritz Scherer is original author
@@ -62,6 +62,7 @@ void plp_sqrt_q64(const int64_t *__restrict__ pSrc,
     }
 }
 
+#define NUM_CORES 1
 void __attribute__ ((noinline))  pulp_nn_layernorm_i8_i8 (
     int8_t * Im_in,              // pointer to the input 
     int8_t * Im_out,             // pointer to the output
@@ -75,8 +76,8 @@ void __attribute__ ((noinline))  pulp_nn_layernorm_i8_i8 (
 )
 {
 
-  int core_id = pi_core_id();
-  int Log2Core = log2(NUM_CORES);
+  int core_id = 0; // pi_core_id();
+  int Log2Core = pulp_log2(NUM_CORES);
 
   int row_dim = inputSize/lastDimLength;
   int row_per_core = (row_dim >> Log2Core) + ((row_dim & (NUM_CORES-1))!=0);
@@ -111,5 +112,5 @@ void __attribute__ ((noinline))  pulp_nn_layernorm_i8_i8 (
     }
   }
 
-  pi_cl_team_barrier(0);
+  //  pi_cl_team_barrier(0);
 }
